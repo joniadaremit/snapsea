@@ -12,14 +12,8 @@ interface AdvancedModalProps {
 }
 
 export function AdvancedModal({ photo, isOpen, onClose }: AdvancedModalProps) {
-  //   const [isLiked, setIsLiked] = useState(false);
   const [imageReady, setImageReady] = useState(false);
   const [imageError, setImageError] = useState(false);
-  const [zoom, setZoom] = useState(1);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-  const [isDragging, setIsDragging] = useState(false);
-  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
-  //   const [showInfo, setShowInfo] = useState(false);
 
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
@@ -45,8 +39,6 @@ export function AdvancedModal({ photo, isOpen, onClose }: AdvancedModalProps) {
     if (photo) {
       setImageReady(false);
       setImageError(false);
-      setZoom(1);
-      setPosition({ x: 0, y: 0 });
 
       // Preload image
       const img = new Image();
@@ -61,41 +53,6 @@ export function AdvancedModal({ photo, isOpen, onClose }: AdvancedModalProps) {
       img.src = photo.src.large2x;
     }
   }, [photo]);
-
-  const handleWheel = (e: React.WheelEvent) => {
-    e.preventDefault();
-    const delta = e.deltaY > 0 ? -0.1 : 0.1;
-    setZoom((prev) => Math.max(0.5, Math.min(3, prev + delta)));
-  };
-
-  const handleMouseDown = (e: React.MouseEvent) => {
-    if (zoom > 1) {
-      setIsDragging(true);
-      setDragStart({ x: e.clientX - position.x, y: e.clientY - position.y });
-    }
-  };
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (isDragging && zoom > 1) {
-      setPosition({
-        x: e.clientX - dragStart.x,
-        y: e.clientY - dragStart.y,
-      });
-    }
-  };
-
-  const handleMouseUp = () => {
-    setIsDragging(false);
-  };
-
-  const handleDoubleClick = () => {
-    if (zoom === 1) {
-      setZoom(2);
-    } else {
-      setZoom(1);
-      setPosition({ x: 0, y: 0 });
-    }
-  };
 
   //   const handleDownload = async () => {
   //     if (!photo) return;
@@ -200,7 +157,7 @@ export function AdvancedModal({ photo, isOpen, onClose }: AdvancedModalProps) {
               whileHover={{ scale: 1.1, rotate: 90 }}
               whileTap={{ scale: 0.9 }}
               onClick={onClose}
-              className="absolute top-6 right-6 z-20 p-3 bg-black/50 backdrop-blur-md rounded-full text-white hover:bg-black/70 transition-colors duration-300 border border-white/20"
+              className="cursor-pointer absolute top-6 right-6 z-20 p-3 bg-black/50 backdrop-blur-md rounded-full text-white hover:bg-black/70 transition-colors duration-300 border border-white/20"
             >
               <X className="w-6 h-6" />
             </motion.button>
@@ -215,18 +172,9 @@ export function AdvancedModal({ photo, isOpen, onClose }: AdvancedModalProps) {
               <Info className="w-6 h-6" />
             </motion.button> */}
 
-            <div className="flex flex-col lg:flex-row h-full">
+            <div className="w-full h-full">
               {/* Image Section */}
-              <div
-                className="flex-1 relative bg-black/20 overflow-hidden flex items-center justify-center min-h-0"
-                style={{ height: '85vh' }}
-                onWheel={handleWheel}
-                onMouseDown={handleMouseDown}
-                onMouseMove={handleMouseMove}
-                onMouseUp={handleMouseUp}
-                onMouseLeave={handleMouseUp}
-                onDoubleClick={handleDoubleClick}
-              >
+              <div className="relative bg-black/20 overflow-hidden flex items-center justify-center w-full h-full">
                 {/* Loading Skeleton */}
                 <AnimatePresence>
                   {!imageReady && (
@@ -296,29 +244,12 @@ export function AdvancedModal({ photo, isOpen, onClose }: AdvancedModalProps) {
                       initial={{ opacity: 0, scale: 0.95 }}
                       animate={{ opacity: 1, scale: 1 }}
                       transition={{ duration: 0.4, ease: 'easeOut' }}
-                      style={{
-                        transform: `scale(${zoom}) translate(${
-                          position.x / zoom
-                        }px, ${position.y / zoom}px)`,
-                        transition: isDragging
-                          ? 'none'
-                          : 'transform 0.2s ease-out',
-                      }}
+                      className="w-full h-full flex items-center justify-center"
                     >
                       <img
                         src={photo.src.large2x}
                         alt={photo.alt}
-                        className="w-full h-full object-contain rounded-2xl shadow-2xl select-none"
-                        style={{
-                          cursor:
-                            zoom > 1
-                              ? isDragging
-                                ? 'grabbing'
-                                : 'grab'
-                              : 'zoom-in',
-                          maxWidth: '100%',
-                          maxHeight: '100%',
-                        }}
+                        className="max-w-full max-h-full object-contain rounded-2xl shadow-2xl select-none"
                         draggable={false}
                       />
                     </motion.div>
@@ -337,11 +268,7 @@ export function AdvancedModal({ photo, isOpen, onClose }: AdvancedModalProps) {
                       <img
                         src={photo.src.medium}
                         alt={photo.alt}
-                        className="w-full h-full object-contain rounded-2xl shadow-2xl select-none opacity-80"
-                        style={{
-                          maxWidth: '100%',
-                          maxHeight: '100%',
-                        }}
+                        className="max-w-full max-h-full object-contain rounded-2xl shadow-2xl select-none opacity-80"
                         onError={() => {
                           // If medium also fails, try small
                           const img = document.querySelector(

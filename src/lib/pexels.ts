@@ -1,4 +1,5 @@
 import axios, { AxiosInstance } from 'axios';
+import { getApiUrl } from './api-config';
 
 export interface PexelsPhoto {
   id: number;
@@ -31,14 +32,30 @@ export interface PexelsResponse {
   next_page?: string;
 }
 
+export interface GalleryApiResponse {
+  success: boolean;
+  data: PexelsPhoto[];
+  pagination: {
+    current_page: number;
+    per_page: number;
+    total: number;
+    has_more: boolean;
+  };
+  meta: {
+    source: string;
+    version: string;
+    timestamp: string;
+  };
+}
+
 export class PexelsAPI {
   private client: AxiosInstance;
 
-  constructor(apiKey: string) {
+  constructor() {
+    // Use internal API route with dynamic base URL
     this.client = axios.create({
-      baseURL: 'https://api.pexels.com/v1',
+      baseURL: getApiUrl(''),
       headers: {
-        Authorization: apiKey,
         'Content-Type': 'application/json',
       },
       timeout: 10000, // 10 seconds timeout
@@ -51,7 +68,7 @@ export class PexelsAPI {
     perPage = 15,
   ): Promise<PexelsResponse> {
     try {
-      const response = await this.client.get('/search', {
+      const response = await this.client.get('/photos', {
         params: {
           query: query,
           per_page: perPage,
@@ -59,11 +76,20 @@ export class PexelsAPI {
         },
       });
 
-      return response.data;
+      const apiResponse: GalleryApiResponse = response.data;
+
+      // Transform back to expected format
+      return {
+        photos: apiResponse.data,
+        total_results: apiResponse.pagination.total,
+        page: apiResponse.pagination.current_page,
+        per_page: apiResponse.pagination.per_page,
+        next_page: apiResponse.pagination.has_more ? 'available' : undefined,
+      };
     } catch (error) {
       if (axios.isAxiosError(error)) {
         throw new Error(
-          `Pexels API error: ${error.response?.status || error.message}`,
+          `API error: ${error.response?.status || error.message}`,
         );
       }
       throw error;
@@ -72,18 +98,28 @@ export class PexelsAPI {
 
   async getCuratedPhotos(page = 1, perPage = 15): Promise<PexelsResponse> {
     try {
-      const response = await this.client.get('/curated', {
+      const response = await this.client.get('/photos', {
         params: {
+          query: 'curated', // Use a default query for curated
           per_page: perPage,
           page: page,
         },
       });
 
-      return response.data;
+      const apiResponse: GalleryApiResponse = response.data;
+
+      // Transform back to expected format
+      return {
+        photos: apiResponse.data,
+        total_results: apiResponse.pagination.total,
+        page: apiResponse.pagination.current_page,
+        per_page: apiResponse.pagination.per_page,
+        next_page: apiResponse.pagination.has_more ? 'available' : undefined,
+      };
     } catch (error) {
       if (axios.isAxiosError(error)) {
         throw new Error(
-          `Pexels API error: ${error.response?.status || error.message}`,
+          `API error: ${error.response?.status || error.message}`,
         );
       }
       throw error;

@@ -10,8 +10,9 @@ import { PhotoGrid } from '@/components/ui/photo-grid';
 import { FloatingActionButton } from '@/components/ui/floating-action-button';
 import { AdvancedModal } from '@/components/ui/advanced-modal';
 import { AnimatedBackground } from '@/components/ui/animated-background';
-import { PexelsPhoto, PexelsResponse } from '@/lib/pexels';
+import { PexelsPhoto, GalleryApiResponse } from '@/lib/pexels';
 import { useFavorites } from '@/contexts/favorites-context';
+import { getApiUrl } from '@/lib/api-config';
 
 export default function HomePage() {
   const [query, setQuery] = useState('');
@@ -23,6 +24,8 @@ export default function HomePage() {
   const [initialLoad, setInitialLoad] = useState(true);
   const [selectedPhoto, setSelectedPhoto] = useState<PexelsPhoto | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [newPhotosLoaded, setNewPhotosLoaded] = useState(0);
+  const [expectedNewPhotos, setExpectedNewPhotos] = useState(0);
   const { favorites } = useFavorites();
 
   const searchPhotos = useCallback(
@@ -47,22 +50,29 @@ export default function HomePage() {
           params.query = searchQuery;
         }
 
-        const response = await axios.get('/api/photos', { params });
-        const data: PexelsResponse = response.data;
+        const response = await axios.get(getApiUrl('/photos'), { params });
+        const data: GalleryApiResponse = response.data;
 
         setPhotos((prevPhotos) => {
           if (append) {
             // Filter out duplicates by checking existing photo IDs
             const existingIds = new Set(prevPhotos.map((photo) => photo.id));
-            const newPhotos = data.photos.filter(
+            const newPhotos = data.data.filter(
               (photo) => !existingIds.has(photo.id),
             );
+
+            // Set expected count for new photos
+            setExpectedNewPhotos(newPhotos.length);
+            setNewPhotosLoaded(0);
+
             return [...prevPhotos, ...newPhotos];
           } else {
-            return data.photos;
+            setExpectedNewPhotos(0);
+            setNewPhotosLoaded(0);
+            return data.data;
           }
         });
-        setHasMore(data.photos.length === 20);
+        setHasMore(data.pagination.has_more);
       } catch (error) {
         console.error('Error fetching photos:', error);
         if (axios.isAxiosError(error)) {
@@ -70,7 +80,10 @@ export default function HomePage() {
         }
       } finally {
         setLoading(false);
-        setLoadingMore(false);
+        // Don't set loadingMore to false immediately, wait for images to load
+        if (!append) {
+          setLoadingMore(false);
+        }
         setInitialLoad(false);
       }
     },
@@ -95,6 +108,19 @@ export default function HomePage() {
     setSelectedPhoto(null);
   };
 
+  const handleImageLoad = useCallback(() => {
+    setNewPhotosLoaded((prev) => {
+      const newCount = prev + 1;
+      // If all new photos are loaded, hide loading cards
+      if (newCount >= expectedNewPhotos && expectedNewPhotos > 0) {
+        setLoadingMore(false);
+        setExpectedNewPhotos(0);
+        return 0;
+      }
+      return newCount;
+    });
+  }, [expectedNewPhotos]);
+
   const loadMore = useCallback(() => {
     if (!loading && !loadingMore && hasMore) {
       setPage((prevPage) => {
@@ -110,16 +136,16 @@ export default function HomePage() {
     const loadInitialPhotos = async () => {
       try {
         setLoading(true);
-        const response = await axios.get('/api/photos', {
+        const response = await axios.get(getApiUrl('/photos'), {
           params: {
             page: 1,
             per_page: 20,
           },
         });
-        const data: PexelsResponse = response.data;
+        const data: GalleryApiResponse = response.data;
 
-        setPhotos(data.photos);
-        setHasMore(data.photos.length === 20);
+        setPhotos(data.data);
+        setHasMore(data.pagination.has_more);
       } catch (error) {
         console.error('Error fetching initial photos:', error);
         if (axios.isAxiosError(error)) {
@@ -174,7 +200,13 @@ export default function HomePage() {
             transition={{ duration: 0.6 }}
             className="pt-6 px-6"
           >
-            <div className="max-w-7xl mx-auto flex justify-end">
+            <div className="max-w-7xl mx-auto flex justify-end gap-4">
+              <Link
+                href="/about"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-md rounded-full text-white hover:bg-white/20 transition-colors duration-300 border border-white/20"
+              >
+                About
+              </Link>
               <Link
                 href="/favorites"
                 className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-md rounded-full text-white hover:bg-white/20 transition-colors duration-300 border border-white/20"
@@ -232,6 +264,7 @@ export default function HomePage() {
                   photos={[]}
                   loading={true}
                   onImageClick={handleImageClick}
+                  onImageLoad={handleImageLoad}
                 />
               ) : (
                 <>
@@ -240,6 +273,7 @@ export default function HomePage() {
                       photos={[]}
                       loading={true}
                       onImageClick={handleImageClick}
+                      onImageLoad={handleImageLoad}
                     />
                   ) : (
                     <>
@@ -247,6 +281,7 @@ export default function HomePage() {
                         photos={photos}
                         loading={false}
                         onImageClick={handleImageClick}
+                        onImageLoad={handleImageLoad}
                       />
                       {loadingMore && (
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 mt-8">
@@ -280,12 +315,8 @@ export default function HomePage() {
                                 <div className="absolute top-4 right-4 flex gap-2">
                                   <div className="w-8 h-8 rounded-full bg-white/10 animate-pulse" />
                                 </div>
-
-                                <div className="absolute bottom-4 left-4 right-4">
-                                  <div className="flex items-center gap-2">
-                                    <div className="w-4 h-4 rounded-full bg-white/20 animate-pulse" />
-                                    <div className="h-3 bg-white/20 rounded flex-1 animate-pulse" />
-                                  </div>
+                                <div className="absolute top-4 right-14 flex gap-2">
+                                  <div className="w-8 h-8 rounded-full bg-white/10 animate-pulse" />
                                 </div>
                               </div>
                             </motion.div>

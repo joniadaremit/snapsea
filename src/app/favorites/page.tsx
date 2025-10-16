@@ -8,6 +8,7 @@ import { AnimatedBackground } from '@/components/ui/animated-background';
 import { FavoritePhotoCard } from '@/components/ui/favorite-photo-card';
 import { AdvancedModal } from '@/components/ui/advanced-modal';
 import { ConfirmationModal } from '@/components/ui/confirmation-modal';
+
 import { useState } from 'react';
 import { PexelsPhoto } from '@/lib/pexels';
 
@@ -50,12 +51,12 @@ export default function FavoritesPage() {
             className="pt-20 pb-16 px-6"
           >
             <div className="max-w-7xl mx-auto">
-              {/* Back Button */}
+              {/* Navigation */}
               <motion.div
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.6, delay: 0.2 }}
-                className="mb-8"
+                className="mb-8 flex gap-4"
               >
                 <Link
                   href="/"

@@ -291,43 +291,24 @@ export function AdvancedModal({ photo, isOpen, onClose }: AdvancedModalProps) {
                   )}
                 </AnimatePresence>
 
-                {/* Image overlay controls */}
-                {/* <motion.div
+                {/* Photographer Attribution */}
+                <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.5 }}
-                  className="absolute bottom-6 left-6 right-6 flex justify-center gap-4"
+                  className="absolute bottom-6 left-6 right-6 flex justify-center"
                 >
-                  <motion.button
+                  <motion.a
+                    href={photo.photographer_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     whileHover={{ scale: 1.05, y: -2 }}
                     whileTap={{ scale: 0.95 }}
-                    onClick={() => setIsLiked(!isLiked)}
-                    className={cn(
-                      'px-6 py-3 rounded-full backdrop-blur-md font-medium transition-all duration-300 border border-white/20 shadow-lg',
-                      isLiked
-                        ? 'bg-red-500/80 text-white'
-                        : 'bg-white/20 text-white hover:bg-white/30',
-                    )}
+                    className="px-6 py-3 bg-black/50 backdrop-blur-md text-white rounded-full font-medium hover:bg-black/70 transition-colors duration-300 border border-white/20 shadow-lg"
                   >
-                    <Heart
-                      className={cn(
-                        'w-5 h-5 mr-2 inline',
-                        isLiked && 'fill-current',
-                      )}
-                    />
-                    {isLiked ? 'Liked' : 'Like'}
-                  </motion.button>
-
-                  <motion.button
-                    whileHover={{ scale: 1.05, y: -2 }}
-                    whileTap={{ scale: 0.95 }}
-                    onClick={handleShare}
-                    className="px-6 py-3 bg-blue-500/80 backdrop-blur-md text-white rounded-full font-medium hover:bg-blue-600/80 transition-colors duration-300 border border-white/20 shadow-lg"
-                  >
-                    <Share2 className="w-5 h-5 mr-2 inline" />
-                    Share
-                  </motion.button>
-                </motion.div> */}
+                    📸 Photo by {photo.photographer}
+                  </motion.a>
+                </motion.div>
               </div>
 
               {/* Info Panel */}

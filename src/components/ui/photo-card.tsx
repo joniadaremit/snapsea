@@ -11,9 +11,15 @@ interface PhotoCardProps {
   photo: PexelsPhoto;
   index: number;
   onImageClick: (photo: PexelsPhoto) => void;
+  onImageLoad?: () => void;
 }
 
-export function PhotoCard({ photo, index, onImageClick }: PhotoCardProps) {
+export function PhotoCard({
+  photo,
+  index,
+  onImageClick,
+  onImageLoad,
+}: PhotoCardProps) {
   const [isLoaded, setIsLoaded] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
   const { addToFavorites, removeFromFavorites, isFavorite } = useFavorites();
@@ -54,7 +60,10 @@ export function PhotoCard({ photo, index, onImageClick }: PhotoCardProps) {
           src={photo.src.medium}
           alt={photo.alt}
           loading="lazy"
-          onLoad={() => setIsLoaded(true)}
+          onLoad={() => {
+            setIsLoaded(true);
+            onImageLoad?.();
+          }}
           className={cn(
             'w-full h-full object-cover transition-all duration-700 group-hover:scale-110 cursor-pointer',
             isLoaded ? 'opacity-100' : 'opacity-0',

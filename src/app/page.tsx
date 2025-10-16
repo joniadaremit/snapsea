@@ -19,12 +19,12 @@ export default function HomePage() {
   const [photos, setPhotos] = useState<PexelsPhoto[]>([]);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [page, setPage] = useState(1);
+  const [, setCurrentPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [initialLoad, setInitialLoad] = useState(true);
   const [selectedPhoto, setSelectedPhoto] = useState<PexelsPhoto | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [newPhotosLoaded, setNewPhotosLoaded] = useState(0);
+  const [, setNewPhotosLoaded] = useState(0);
   const [expectedNewPhotos, setExpectedNewPhotos] = useState(0);
   const { favorites } = useFavorites();
 
@@ -91,7 +91,7 @@ export default function HomePage() {
   );
 
   const handleSearch = () => {
-    setPage(1);
+    setCurrentPage(1);
     setPhotos([]);
     setHasMore(true);
     searchPhotos(query, 1, false);
@@ -123,7 +123,7 @@ export default function HomePage() {
 
   const loadMore = useCallback(() => {
     if (!loading && !loadingMore && hasMore) {
-      setPage((prevPage) => {
+      setCurrentPage((prevPage) => {
         const nextPage = prevPage + 1;
         searchPhotos(query, nextPage, true);
         return nextPage;

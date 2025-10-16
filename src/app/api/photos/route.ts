@@ -41,29 +41,51 @@ export async function GET(request: NextRequest) {
     const data = await response.json();
 
     // Transform and filter data to hide original API structure
-    const transformedPhotos = data.photos.map((photo: any) => ({
-      id: photo.id,
-      width: photo.width,
-      height: photo.height,
-      url: photo.url,
-      photographer: photo.photographer,
-      photographer_url: photo.photographer_url,
-      photographer_id: photo.photographer_id,
-      avg_color: photo.avg_color,
-      // Transform src object to hide original structure
-      src: {
-        original: photo.src.original,
-        large2x: photo.src.large2x,
-        large: photo.src.large,
-        medium: photo.src.medium,
-        small: photo.src.small,
-        portrait: photo.src.portrait,
-        landscape: photo.src.landscape,
-        tiny: photo.src.tiny,
-      },
-      liked: false, // Default value
-      alt: photo.alt || `Photo by ${photo.photographer}`,
-    }));
+    const transformedPhotos = data.photos.map(
+      (photo: {
+        id: number;
+        width: number;
+        height: number;
+        url: string;
+        photographer: string;
+        photographer_url: string;
+        photographer_id: number;
+        avg_color: string;
+        src: {
+          original: string;
+          large2x: string;
+          large: string;
+          medium: string;
+          small: string;
+          portrait: string;
+          landscape: string;
+          tiny: string;
+        };
+        alt: string;
+      }) => ({
+        id: photo.id,
+        width: photo.width,
+        height: photo.height,
+        url: photo.url,
+        photographer: photo.photographer,
+        photographer_url: photo.photographer_url,
+        photographer_id: photo.photographer_id,
+        avg_color: photo.avg_color,
+        // Transform src object to hide original structure
+        src: {
+          original: photo.src.original,
+          large2x: photo.src.large2x,
+          large: photo.src.large,
+          medium: photo.src.medium,
+          small: photo.src.small,
+          portrait: photo.src.portrait,
+          landscape: photo.src.landscape,
+          tiny: photo.src.tiny,
+        },
+        liked: false, // Default value
+        alt: photo.alt || `Photo by ${photo.photographer}`,
+      }),
+    );
 
     // Return transformed data with generic structure
     return NextResponse.json({

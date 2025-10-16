@@ -87,7 +87,7 @@ export default function AboutPage() {
                   </h2>
                   <p className="text-white/80 text-lg leading-relaxed">
                     Snapsea is a modern, elegant photo discovery platform that
-                    brings you the world's most beautiful photography. We
+                    brings you the world&apos;s most beautiful photography. We
                     believe that great photos should be easily accessible,
                     beautifully presented, and inspire creativity in everyone.
                   </p>
@@ -110,9 +110,9 @@ export default function AboutPage() {
                       Smart Search
                     </h3>
                     <p className="text-white/70">
-                      Find exactly what you're looking for with our intelligent
-                      search that understands context and delivers relevant
-                      results.
+                      Find exactly what you&apos;re looking for with our
+                      intelligent search that understands context and delivers
+                      relevant results.
                     </p>
                   </div>
 
@@ -165,7 +165,7 @@ export default function AboutPage() {
                     Our Mission
                   </h2>
                   <p className="text-white/80 text-lg leading-relaxed max-w-2xl mx-auto">
-                    We're on a mission to democratize access to beautiful
+                    We&apos;re on a mission to democratize access to beautiful
                     photography and support the creative community. By
                     connecting people with stunning visuals, we aim to inspire
                     creativity, spark imagination, and celebrate the art of
@@ -230,7 +230,7 @@ export default function AboutPage() {
                   </h2>
                   <p className="text-white/80 text-lg leading-relaxed mb-6">
                     All the beautiful photos you see on Snapsea are provided by
-                    the amazing community of photographers on Pexels. We're
+                    the amazing community of photographers on Pexels. We&apos;re
                     grateful for their contribution to making high-quality
                     photography accessible to everyone.
                   </p>

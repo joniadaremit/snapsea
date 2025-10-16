@@ -183,6 +183,7 @@ export function AdvancedModal({ photo, isOpen, onClose }: AdvancedModalProps) {
               >
                 {/* Thumbnail Background - Always visible */}
                 <div className="absolute inset-0 flex items-center justify-center">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={photo.src.small}
                     alt={photo.alt}
@@ -256,6 +257,7 @@ export function AdvancedModal({ photo, isOpen, onClose }: AdvancedModalProps) {
                       transition={{ duration: 0.3, ease: 'easeOut' }}
                       className="absolute inset-0 w-full h-full flex items-center justify-center z-10"
                     >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={photo.src.large2x}
                         alt={photo.alt}
@@ -275,6 +277,7 @@ export function AdvancedModal({ photo, isOpen, onClose }: AdvancedModalProps) {
                       transition={{ duration: 0.4, ease: 'easeOut' }}
                       className="flex items-center justify-center w-full h-full"
                     >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={photo.src.medium}
                         alt={photo.alt}

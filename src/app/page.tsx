@@ -212,8 +212,7 @@ export default function HomePage() {
                 transition={{ duration: 0.8, delay: 0.4 }}
                 className="text-xl text-white/70 mb-12 max-w-2xl mx-auto"
               >
-                Discover stunning photography from around the world. Search
-                millions of high-quality photos.
+                Browse a global library of photography—fresh, curated, and fast.
               </motion.p>
 
               <SearchInput

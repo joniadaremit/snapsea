@@ -43,8 +43,8 @@ export function AdvancedModal({ photo, isOpen, onClose }: AdvancedModalProps) {
       // Preload image
       const img = new Image();
       img.onload = () => {
-        // Add small delay to ensure smooth transition
-        setTimeout(() => setImageReady(true), 100);
+        // Remove delay for immediate display
+        setImageReady(true);
       };
       img.onerror = () => {
         setImageError(true);
@@ -174,7 +174,23 @@ export function AdvancedModal({ photo, isOpen, onClose }: AdvancedModalProps) {
 
             <div className="w-full h-full">
               {/* Image Section */}
-              <div className="relative bg-black/20 overflow-hidden flex items-center justify-center w-full h-full">
+              <div
+                className="relative overflow-hidden flex items-center justify-center w-full h-full"
+                style={{
+                  backgroundColor: photo.avg_color + '20',
+                  backgroundImage: `linear-gradient(45deg, ${photo.avg_color}10, ${photo.avg_color}30)`,
+                }}
+              >
+                {/* Thumbnail Background - Always visible */}
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <img
+                    src={photo.src.small}
+                    alt={photo.alt}
+                    className="max-w-full max-h-full object-contain blur-sm opacity-50 scale-105"
+                    draggable={false}
+                  />
+                </div>
+
                 {/* Loading Skeleton */}
                 <AnimatePresence>
                   {!imageReady && (
@@ -182,19 +198,11 @@ export function AdvancedModal({ photo, isOpen, onClose }: AdvancedModalProps) {
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
-                      transition={{ duration: 0.3 }}
+                      transition={{ duration: 0.2 }}
                       className="absolute inset-0 z-10 flex items-center justify-center"
                     >
-                      {/* Animated background */}
-                      <motion.div
-                        animate={{ opacity: [0.3, 0.7, 0.3] }}
-                        transition={{ duration: 2, repeat: Infinity }}
-                        className="absolute inset-0 rounded-2xl"
-                        style={{ backgroundColor: photo.avg_color + '40' }}
-                      />
-
                       {!imageError ? (
-                        <>
+                        <div className="flex flex-col items-center gap-4">
                           {/* Loading spinner */}
                           <motion.div
                             animate={{ rotate: 360 }}
@@ -203,18 +211,18 @@ export function AdvancedModal({ photo, isOpen, onClose }: AdvancedModalProps) {
                               repeat: Infinity,
                               ease: 'linear',
                             }}
-                            className="w-12 h-12 border-4 border-white/20 border-t-white/60 rounded-full z-20"
+                            className="w-12 h-12 border-4 border-white/30 border-t-white/80 rounded-full"
                           />
 
                           {/* Loading text */}
                           <motion.div
                             animate={{ opacity: [0.5, 1, 0.5] }}
                             transition={{ duration: 1.5, repeat: Infinity }}
-                            className="absolute bottom-4 text-white/60 text-sm z-20"
+                            className="text-white/80 text-sm font-medium"
                           >
-                            Loading image...
+                            Loading high quality...
                           </motion.div>
-                        </>
+                        </div>
                       ) : (
                         /* Error state */
                         <motion.div
@@ -226,9 +234,11 @@ export function AdvancedModal({ photo, isOpen, onClose }: AdvancedModalProps) {
                             <span className="text-red-400 text-2xl">⚠</span>
                           </div>
                           <div className="text-white/80 text-center">
-                            <p className="font-medium">Failed to load image</p>
+                            <p className="font-medium">
+                              Failed to load high quality image
+                            </p>
                             <p className="text-sm text-white/60 mt-1">
-                              Please try again later
+                              Showing preview quality
                             </p>
                           </div>
                         </motion.div>
@@ -237,14 +247,14 @@ export function AdvancedModal({ photo, isOpen, onClose }: AdvancedModalProps) {
                   )}
                 </AnimatePresence>
 
-                {/* Image Container */}
+                {/* High Quality Image Container */}
                 <AnimatePresence>
                   {imageReady && !imageError && (
                     <motion.div
-                      initial={{ opacity: 0, scale: 0.95 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ duration: 0.4, ease: 'easeOut' }}
-                      className="w-full h-full flex items-center justify-center"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ duration: 0.3, ease: 'easeOut' }}
+                      className="absolute inset-0 w-full h-full flex items-center justify-center z-10"
                     >
                       <img
                         src={photo.src.large2x}

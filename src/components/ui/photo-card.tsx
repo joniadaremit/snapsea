@@ -2,7 +2,7 @@
 
 import { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { Heart, User } from 'lucide-react';
+import { Download, Heart, User } from 'lucide-react';
 import { PexelsPhoto } from '@/lib/pexels';
 import { useFavorites } from '@/contexts/favorites-context';
 import { cn } from '@/lib/utils';
@@ -19,22 +19,22 @@ export function PhotoCard({ photo, index, onImageClick }: PhotoCardProps) {
   const { addToFavorites, removeFromFavorites, isFavorite } = useFavorites();
   const isLiked = isFavorite(photo.id);
 
-  //   const handleDownload = async () => {
-  //     try {
-  //       const response = await fetch(photo.src.large);
-  //       const blob = await response.blob();
-  //       const url = window.URL.createObjectURL(blob);
-  //       const a = document.createElement('a');
-  //       a.href = url;
-  //       a.download = `photo-${photo.id}.jpg`;
-  //       document.body.appendChild(a);
-  //       a.click();
-  //       document.body.removeChild(a);
-  //       window.URL.revokeObjectURL(url);
-  //     } catch (error) {
-  //       console.error('Download failed:', error);
-  //     }
-  //   };
+  const handleDownload = async () => {
+    try {
+      const response = await fetch(photo.src.large);
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `photo-${photo.id}.jpg`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Download failed:', error);
+    }
+  };
 
   return (
     <motion.div
@@ -90,23 +90,26 @@ export function PhotoCard({ photo, index, onImageClick }: PhotoCardProps) {
                 }
               }}
               className={cn(
-                'p-2 rounded-full backdrop-blur-md transition-colors duration-300',
+                'cursor-pointer p-2 rounded-full backdrop-blur-md transition-colors duration-300',
                 isLiked
                   ? 'bg-red-500/80 text-white'
-                  : 'bg-white/20 text-white hover:bg-white/30',
+                  : 'bg-white/20 text-white hover:bg-pink-300',
               )}
             >
               <Heart className={cn('w-4 h-4', isLiked && 'fill-current')} />
             </motion.button>
 
-            {/* <motion.button
+            <motion.button
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
-              onClick={handleDownload}
-              className="p-2 rounded-full bg-white/20 backdrop-blur-md text-white hover:bg-white/30 transition-colors duration-300"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleDownload();
+              }}
+              className="cursor-pointer p-2 rounded-full bg-white/20 backdrop-blur-md text-white hover:bg-green-500 transition-colors duration-300"
             >
               <Download className="w-4 h-4" />
-            </motion.button> */}
+            </motion.button>
           </div>
 
           {/* Photographer info */}
